@@ -15,3 +15,10 @@ DB_PATH = str(BASE_DIR / os.getenv("DB_PATH", "talabaai.db"))
 MAX_HISTORY = int(os.getenv("MAX_HISTORY", "16"))
 RATE_LIMIT_PER_HOUR = int(os.getenv("RATE_LIMIT_PER_HOUR", "40"))
 RESTART_DELAY = float(os.getenv("RESTART_DELAY", "5"))
+
+# Render 24/7 keepalive
+PORT = int(os.getenv("PORT", "10000"))
+RENDER_EXTERNAL_URL = os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+RENDER_INTERNAL_HOSTNAME = os.getenv("RENDER_INTERNAL_HOSTNAME", "").strip().rstrip("/")
+KEEPALIVE_INTERVAL = float(os.getenv("KEEPALIVE_INTERVAL", "600"))  # 10 min
+KEEPALIVE_ENABLED = os.getenv("KEEPALIVE_ENABLED", "1").strip() not in ("0", "false", "no")

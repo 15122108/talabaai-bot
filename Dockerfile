@@ -10,8 +10,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# talabaai.db volume'da saqlanadi
+# talabaai.db volume'da saqlanadi; Render free render.yaml DB_PATH=/tmp beradi
 RUN mkdir -p /data && chmod 777 /data
 ENV DB_PATH=/data/talabaai.db
+ENV PORT=10000
 
+EXPOSE 10000
 CMD ["python", "bot.py"]

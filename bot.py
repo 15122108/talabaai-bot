@@ -31,6 +31,7 @@ import config
 import db
 import docgen
 import files
+import keepalive
 import previews
 import slidegen
 from i18n import LANG_LABELS, LANGS, TEXTS, t
@@ -1532,6 +1533,8 @@ async def main() -> None:
         )
 
     restart_delay = max(1.0, float(config.RESTART_DELAY or 5.0))
+    health_runner = await keepalive.start_health_server()
+    keepalive_task = keepalive.start_keepalive()
     while True:
         bot: Bot | None = None
         try:
@@ -1589,6 +1592,10 @@ async def main() -> None:
             # storage close shutdown'da; restart'da SQLite fayl saqlanib qoladi.
 
         await asyncio.sleep(restart_delay)
+
+    if keepalive_task is not None:
+        keepalive_task.cancel()
+    await keepalive.stop_health_server(health_runner)
 
 
 if __name__ == "__main__":
