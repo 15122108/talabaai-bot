@@ -1,0 +1,19 @@
+[Unit]
+Description=TalabaAI Telegram bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/talabaai
+ExecStart=/opt/talabaai/.venv/bin/python /opt/talabaai/bot.py
+Restart=always
+RestartSec=5
+StartLimitIntervalSec=0
+EnvironmentFile=/opt/talabaai/.env
+# 24/7: xato bo'lsa ham qayta ishga tushadi
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

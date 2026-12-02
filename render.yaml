@@ -1,0 +1,31 @@
+services:
+  - type: worker
+    name: talabaai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter                         # paid no-sleep tarif; free sleep bo'lishi mumkin
+    region: singapore
+    autoDeploy: true
+    buildCommand: python -m pip install --no-cache-dir -r requirements.txt
+    startCommand: python bot.py
+
+    envVars:
+      - key: BOT_TOKEN
+        sync: false                        # Render dashboard'da qo'yiladi
+      - key: ANTHROPIC_API_KEY
+        sync: false                        # Render dashboard'da qo'yiladi
+      - key: ANTHROPIC_MODEL
+        value: claude-sonnet-4-5
+      - key: DB_PATH
+        value: /var/data/talabaai.db
+      - key: RESTART_DELAY
+        value: "5"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: PYTHONDONTWRITEBYTECODE
+        value: "1"
+
+    disk:
+      name: talabaai_data
+      mountPath: /var/data
+      sizeGB: 1

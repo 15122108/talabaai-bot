@@ -1,0 +1,14 @@
+services:
+  talabaai:
+    build: .
+    restart: always                       # 24/7 qayta ishga tushadi
+    env_file: .env
+    environment:
+      DB_PATH: /data/talabaai.db
+    volumes:
+      - talabaai_data:/data
+    # Token/key faqat .env'da; chatga paste qilmang.
+    stop_grace_period: 30s
+
+volumes:
+  talabaai_data:
