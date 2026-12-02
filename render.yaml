@@ -6,8 +6,7 @@ services:
     plan: starter                         # paid no-sleep tarif; free sleep bo'lishi mumkin
     region: singapore
     autoDeploy: true
-    buildCommand: python -m pip install --no-cache-dir -r requirements.txt
-    startCommand: python bot.py
+    # runtime: docker → CMD Dockerfile'da; startCommand/buildCommand kerak emas
 
     envVars:
       - key: BOT_TOKEN
