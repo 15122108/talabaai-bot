@@ -804,6 +804,12 @@ async def quiz_source_document(message: Message, state: FSMContext) -> None:
     await _quiz_ask_time(message, state, lang, material=text)
 
 
+@router.message(Help.question, F.document)
+async def help_document_as_quiz(message: Message, state: FSMContext) -> None:
+    """Test fayli yuborilsa, Help holatida ham Quiz oqimiga o'tkazish."""
+    await quiz_source_document(message, state)
+
+
 @router.message(Quiz.source, F.photo)
 async def quiz_source_photo(message: Message, state: FSMContext) -> None:
     lang = get_lang(message.from_user.id)
