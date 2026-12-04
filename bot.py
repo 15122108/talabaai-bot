@@ -1348,6 +1348,20 @@ async def quiz_time_cb(callback: CallbackQuery, state: FSMContext) -> None:
         await _run_quiz_from_state(callback.message, lang, per_question, state)
 
 
+@router.callback_query(F.data.startswith("quiztime:"))
+async def quiz_time_cb_fallback(callback: CallbackQuery, state: FSMContext) -> None:
+    """FSM state yo'qolgan holatda ham vaqt tugmasini ishlatish."""
+    lang = get_lang(callback.from_user.id)
+    try:
+        per_question = int(callback.data.split(":", 1)[1])
+    except (ValueError, AttributeError):
+        await callback.answer()
+        return
+    await callback.answer()
+    if callback.message:
+        await _run_quiz_from_state(callback.message, lang, per_question, state)
+
+
 @router.message(Quiz.time)
 async def quiz_time_invalid(message: Message) -> None:
     await message.answer(
