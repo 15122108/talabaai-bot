@@ -4,6 +4,7 @@ import json
 import logging
 import re
 
+import aiohttp
 from anthropic import AsyncAnthropic, APIError
 
 import config
@@ -42,6 +43,9 @@ def get_client() -> AsyncAnthropic:
 
 
 async def _create(system: str, messages: list[dict], max_tokens: int = 4000) -> str:
+    if config.AI_PROVIDER in {"local", "self-hosted", "openai-compatible"}:
+        return await _create_local(system, messages, max_tokens)
+
     try:
         response = await get_client().messages.create(
             model=config.ANTHROPIC_MODEL,
@@ -67,6 +71,69 @@ async def _create(system: str, messages: list[dict], max_tokens: int = 4000) -> 
         if getattr(block, "type", "") == "text" and getattr(block, "text", None)
     ]
     return "\n".join(parts).strip()
+
+
+def _openai_content(content):
+    if not isinstance(content, list):
+        return content
+    converted = []
+    for block in content:
+        if block.get("type") == "text":
+            converted.append({"type": "text", "text": block.get("text", "")})
+        elif block.get("type") == "image":
+            source = block.get("source", {})
+            converted.append(
+                {
+                    "type": "image_url",
+                    "image_url": {
+                        "url": (
+                            f"data:{source.get('media_type', 'image/jpeg')};"
+                            f"base64,{source.get('data', '')}"
+                        )
+                    },
+                }
+            )
+    return converted
+
+
+async def _create_local(system: str, messages: list[dict], max_tokens: int) -> str:
+    if not config.LOCAL_AI_URL:
+        raise AIError("LOCAL_AI_URL is missing", missing_key=True)
+
+    payload = {
+        "model": config.LOCAL_AI_MODEL,
+        "messages": [{"role": "system", "content": system}]
+        + [
+            {"role": item["role"], "content": _openai_content(item.get("content", ""))}
+            for item in messages
+        ],
+        "max_tokens": max_tokens,
+        "temperature": 0.2,
+    }
+    headers = {"Content-Type": "application/json"}
+    if config.LOCAL_AI_API_KEY:
+        headers["Authorization"] = f"Bearer {config.LOCAL_AI_API_KEY}"
+
+    url = f"{config.LOCAL_AI_URL}/v1/chat/completions"
+    try:
+        timeout = aiohttp.ClientTimeout(total=240)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(url, json=payload, headers=headers) as response:
+                body = await response.text()
+                if response.status >= 400:
+                    raise AIError(f"Local AI error {response.status}: {body[:500]}")
+                data = json.loads(body)
+    except AIError:
+        raise
+    except Exception as exc:
+        log.exception("Local AI request failed")
+        raise AIError(f"Local AI request failed: {exc}") from exc
+
+    try:
+        content = data["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise AIError("Local AI returned an invalid response") from exc
+    return str(content or "").strip()
 
 
 def _chat_system(lang: str) -> str:
