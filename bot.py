@@ -839,6 +839,21 @@ async def quiz_source_invalid(message: Message) -> None:
     await message.answer(t(get_lang(message.from_user.id), "quiz_ask"))
 
 
+@router.message(F.document)
+async def quiz_document_fallback(message: Message, state: FSMContext) -> None:
+    """Quiz oynasida state yo'qolsa ham hujjatni test sifatida qabul qiladi."""
+    current_state = await state.get_state()
+    name = (message.document.file_name or "").lower()
+    quiz_extensions = (".pdf", ".docx", ".txt", ".json")
+
+    if current_state == Help.question.state or name.endswith(quiz_extensions):
+        await quiz_source_document(message, state)
+        return
+
+    if current_state is None:
+        await chat_document(message)
+
+
 def quiz_to_markdown(questions: list[dict]) -> str:
     lines: list[str] = []
     for index, question in enumerate(questions, start=1):
